@@ -155,6 +155,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:12px;font-size:15px;max-width:min(92vw,520px);box-shadow:0 4px 16px rgba(0,0,0,.3);line-height:1.35}
 .toast[hidden]{display:none}
+.notice{position:fixed;inset:0;z-index:90;background:rgba(10,20,35,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.notice .box{background:var(--surface);color:var(--ink);border-radius:18px;max-width:520px;width:100%;padding:22px 20px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);margin-bottom:env(safe-area-inset-bottom,0px)}
+.notice h2{margin:0 0 4px;font-family:var(--cond);font-size:24px}
+.notice .sub{margin:0 0 12px;font-weight:700;color:var(--rea)}
+.notice p{margin:0 0 16px;line-height:1.45;font-size:16px}
+.notice button{width:100%;min-height:52px;border-radius:12px;background:var(--navy);color:#fff;font-weight:700;font-size:17px;border:0}
+@media (min-height:700px){.notice{align-items:center}}
 .foot{padding:26px 18px 10px;color:var(--muted);font-size:14px;line-height:1.5}
 .foot button{color:var(--focus);font-weight:600;min-height:40px}
 
@@ -587,9 +594,10 @@ function renderHome() {
     });
     right.append(list); s.append(right); v.append(s);
   }
-  v.append(el('div', { class: 'foot' }, `<b>Pilotversion · App-Stand 27.11.2026 (Nr. 8)</b><br>Inhalte aus «Algorithmen ${D.version}». Massgebend sind die freigegebenen Algorithmen als PDF – bei Abweichungen gilt das PDF. Die App ist ein Hilfsmittel des Rettungsdienstes Winterthur.<br><button id="fb">Rückmeldungen ansehen und schreiben</button><br><button id="tm">Testmodus starten</button>`));
+  v.append(el('div', { class: 'foot' }, `<b>Nur für den internen Gebrauch im Rettungsdienst Winterthur.</b><br>Freigegeben durch die ärztliche Leitung RDW · App-Stand 03.12.2026 (Nr. 9) · Inhalte «Algorithmen ${D.version}»<br><button id="nh">Nutzungshinweis</button><br><button id="fb">Rückmeldungen ansehen und schreiben</button><br><button id="tm">Testmodus starten</button>`));
   if (D.feedback) $('#fb').onclick = () => { location.href = D.feedback; }; else { $('#fb').previousElementSibling.remove(); $('#fb').remove(); }
   $('#tm').onclick = () => go('#/test');
+  $('#nh').onclick = () => showNotice();
 }
 
 /* ---------- zoomable frame ---------- */
@@ -1242,6 +1250,15 @@ function testReport(t) {
   L.push('', `Erfüllt Anforderungen: ${f.u1}/7`, `Einfach zu bedienen: ${f.u2}/7`, `Besser lesbar: ${f.u3}`, `Gestört/gefehlt: ${f.fb1 || '–'}`, `Gefallen: ${f.fb2 || '–'}`);
   return L.join('\n');
 }
+
+/* ---------- Nutzungshinweis (einmalig beim ersten Öffnen) ---------- */
+function showNotice() {
+  const n = el('div', { class: 'notice', role: 'dialog', 'aria-modal': 'true' });
+  n.innerHTML = `<div class="box"><h2>Nutzungshinweis</h2><p class="sub">Nur für den internen Gebrauch im Rettungsdienst Winterthur.</p><p>WinAlgo ist ein Hilfsmittel für die Mitarbeitenden des Rettungsdienstes Winterthur. Die Inhalte sind auf die Abläufe, Kompetenzen und das Material des RDW abgestimmt und ohne diese Voraussetzungen nicht übertragbar. Eine Verwendung durch Dritte ist nicht vorgesehen; der RDW übernimmt dafür keine Verantwortung. Die Anwendung ersetzt nicht die fachliche Beurteilung im Einzelfall.</p><button>Verstanden</button></div>`;
+  n.querySelector('button').onclick = () => { store.set('noticeSeen1', true); n.remove(); };
+  document.body.append(n);
+}
+if (!store.get('noticeSeen1', false)) showNotice();
 
 /* ---------- Offline & Updates ---------- */
 if ('serviceWorker' in navigator) {
